@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 
 public class AsmDependencyVisitorTest
 {
@@ -105,21 +106,14 @@ public class AsmDependencyVisitorTest
             "java/util/List",
             "java/util/Map",
             "java/util/Set",
-            "org/alfresco/extension_inspector/analyser/util/AsmDependencyVisitorTest$SampleRecord"
+            Type.getInternalName(SampleRecord.class)
         );
 
-        try (final InputStream is = this.getClass().getResourceAsStream("AsmDependencyVisitorTest$SampleRecord.class"))
-        {
-            final ClassReader reader = new ClassReader(is);
-            final DependencyVisitor visitor = new DependencyVisitor();
+        final Set<String> result = readClasses(SampleRecord.class);
 
-            reader.accept(visitor, ClassReader.EXPAND_FRAMES);
-
-            final Set<String> result = visitor.getClasses();
-            assertNotNull(result);
-            assertEquals(expected.size(), result.size());
-            expected.forEach(e -> assertTrue(result.contains(e), "Missing: " + e));
-        }
+        assertNotNull(result);
+        assertEquals(expected.size(), result.size());
+        expected.forEach(e -> assertTrue(result.contains(e), "Missing: " + e));
     }
 
     @Test
@@ -143,8 +137,8 @@ public class AsmDependencyVisitorTest
     @Test
     public void testSealedInterface() throws IOException
     {
-        final Set<String> result = readClasses("AsmDependencyVisitorTest$SampleSealed.class");
-        assertTrue(result.contains("org/alfresco/extension_inspector/analyser/util/AsmDependencyVisitorTest$SampleSealed"));
+        final Set<String> result = readClasses(SampleSealed.class);
+        assertTrue(result.contains(Type.getInternalName(SampleSealed.class)));
     }
 
     private DependencyVisitor newInitialisedVisitor()
@@ -154,9 +148,9 @@ public class AsmDependencyVisitorTest
         return visitor;
     }
 
-    private Set<String> readClasses(String resourceName) throws IOException
+    private Set<String> readClasses(Class<?> clazz) throws IOException
     {
-        try (final InputStream is = this.getClass().getResourceAsStream(resourceName))
+        try (final InputStream is = clazz.getResourceAsStream("/" + Type.getInternalName(clazz) + ".class"))
         {
             final DependencyVisitor visitor = new DependencyVisitor();
             new ClassReader(is).accept(visitor, ClassReader.EXPAND_FRAMES);
