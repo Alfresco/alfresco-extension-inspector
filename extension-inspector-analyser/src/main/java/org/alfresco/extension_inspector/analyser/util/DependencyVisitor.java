@@ -52,7 +52,7 @@ public class DependencyVisitor extends ClassVisitor
 
     public DependencyVisitor()
     {
-        super(Opcodes.ASM8);
+        super(Opcodes.ASM9);
     }
 
     //region ClassVisitor
@@ -136,7 +136,7 @@ public class DependencyVisitor extends ClassVisitor
     {
         public AnnotationDependencyVisitor()
         {
-            super(Opcodes.ASM8);
+            super(Opcodes.ASM9);
         }
 
         @Override
@@ -174,7 +174,7 @@ public class DependencyVisitor extends ClassVisitor
     {
         public FieldDependencyVisitor()
         {
-            super(Opcodes.ASM8);
+            super(Opcodes.ASM9);
         }
 
         @Override
@@ -198,7 +198,7 @@ public class DependencyVisitor extends ClassVisitor
     {
         public MethodDependencyVisitor()
         {
-            super(Opcodes.ASM8);
+            super(Opcodes.ASM9);
         }
 
         @Override
@@ -327,7 +327,7 @@ public class DependencyVisitor extends ClassVisitor
 
         public SignatureDependencyVisitor()
         {
-            super(Opcodes.ASM8);
+            super(Opcodes.ASM9);
         }
 
         @Override
@@ -447,7 +447,14 @@ public class DependencyVisitor extends ClassVisitor
         {
             final Handle h = (Handle) cst;
             addInternalName(h.getOwner());
-            addMethodDesc(h.getDesc());
+            if (h.getTag() <= Opcodes.H_PUTSTATIC)
+            {
+                addDesc(h.getDesc());
+            }
+            else
+            {
+                addMethodDesc(h.getDesc());
+            }
         }
     }
 }
